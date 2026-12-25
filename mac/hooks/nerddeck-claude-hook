@@ -1,0 +1,31 @@
+#!/bin/zsh -f
+# Claude Code runs this in the background to tell NerdDeck what a session is doing.
+# It keeps only the time, the state and the app, never what was said or done.
+zmodload zsh/datetime
+now=$EPOCHREALTIME
+state=$1
+[[ $state == (working|needs|done|idle) ]] || exit 0
+
+fields=("${(@f)$(/usr/bin/jq -r '(.session_id, .agent_id, .hook_event_name) | (strings // "") | gsub("\\s"; "/")' 2>/dev/null)}")
+(( $#fields >= 1 )) || exit 0
+session=$fields[1] agent=$fields[2] event=$fields[3]
+[[ $session =~ '^[A-Za-z0-9_-]{1,100}$' ]] || exit 0
+
+folder="$HOME/Library/Application Support/NerdDeck/claude"
+file="$folder/$session"
+if [[ $event == SessionEnd ]]; then
+    rm -f -- "$file"
+    exit 0
+fi
+
+# Helper agents can outlive the answer, so their work counts only as the end of a permission prompt.
+if [[ $state == working && -n $agent ]]; then
+    [[ -f $file && $(tail -n 1 -- "$file") == *" needs "* ]] || exit 0
+fi
+
+app=$__CFBundleIdentifier
+[[ $app =~ '^[A-Za-z0-9.-]{1,200}$' ]] || app=-
+umask 077
+mkdir -p -- "$folder" 2>/dev/null
+{ print -r -- "$now $state $app" >> "$file" } 2>/dev/null
+exit 0

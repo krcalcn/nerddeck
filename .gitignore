@@ -1,0 +1,6 @@
+.pio/
+.build/
+mac/build/
+*.bin
+.DS_Store
+.superpowers/
