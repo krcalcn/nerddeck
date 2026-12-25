@@ -12,13 +12,22 @@ struct BoardTests {
     }
 
     /// Pretend ports do not enforce this, so it needs a real one.
-    @Test func onlyOneOwnerAtATime() throws {
+    @Test func onlyOneOwnerAtATime() async throws {
         let path = try #require(findBoardPorts().first)
-        let port = try SerialPort(path: path, baud: 460800, onLine: { _ in }, onClose: {})
-        defer { port.close() }
-        #expect(throws: SerialPortError.self) {
-            try SerialPort(path: path, baud: 460800, onLine: { _ in }, onClose: {})
+        let open = { try SerialPort(path: path, baud: 460800, onLine: { _ in }, onClose: {}) }
+        let port = try open()
+        #expect(throws: SerialPortError.self) { try open() }
+
+        // Closing finishes in the background, and the next test needs the port.
+        port.close()
+        var reopened: SerialPort?
+        for _ in 1...100 where reopened == nil {
+            reopened = try? open()
+            try await Task.sleep(for: .milliseconds(20))
         }
+        try #require(reopened != nil, "the port must be free again after closing")
+        reopened?.close()
+        try await Task.sleep(for: .milliseconds(200))
     }
 
     @Test func theBoardTakesAScreenAndStaysInSync() async throws {
