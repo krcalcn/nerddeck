@@ -2,7 +2,7 @@
 
 Turn an unused NerdMiner V2 into a small touch dashboard for your Mac.
 
-![The board showing the time, the next meeting, the current song and four buttons](docs/images/layout-today.png)
+![The board in its case on a wooden desk, showing the time, the current song and four buttons](docs/images/photo.jpg)
 
 - **Next meeting:** counts down, and joins the call when you tap it.
 - **Microphone:** one tap mutes every microphone. The top of the screen turns red, and
