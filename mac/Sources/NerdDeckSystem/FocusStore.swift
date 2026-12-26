@@ -10,6 +10,9 @@ public final class FocusStore {
     private let ring: () -> Void
     private var timer: FocusTimer
 
+    /// Called with true when the timer starts, and with false when it ends or is stopped.
+    public var onChange: (Bool) -> Void = { _ in }
+
     public init(defaults: UserDefaults = .standard, ring: @escaping () -> Void) {
         self.defaults = defaults
         self.ring = ring
@@ -21,8 +24,10 @@ public final class FocusStore {
     }
 
     public func tap(now: Date, minutes: Int) {
+        let wasRunning = timer.isRunning
         timer.tap(now: now, minutes: minutes)
         save()
+        if timer.isRunning != wasRunning { onChange(timer.isRunning) }
     }
 
     /// Call about once a second.
@@ -30,6 +35,7 @@ public final class FocusStore {
         guard timer.finishIfDue(now: now) else { return }
         save()
         ring()
+        onChange(false)
     }
 
     private func save() {

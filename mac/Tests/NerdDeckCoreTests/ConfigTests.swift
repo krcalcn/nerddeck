@@ -124,3 +124,13 @@ func reportsWhatIsWrongWithAButton(button: String, expected: String) {
 @Test func explainsMissingButtons() {
     #expect(message(for: Data("{}".utf8)) == #"The config needs "buttons"."#)
 }
+
+@Test func theFocusShortcutsAreOptionalButComeInPairs() throws {
+    #expect(try parseConfig(config(buttons: "")).focusShortcuts == nil)
+    let both = Data(#"{"buttons":[],"focusShortcuts":{"on":"Quiet","off":"Loud"}}"#.utf8)
+    #expect(try parseConfig(both).focusShortcuts == FocusShortcuts(on: "Quiet", off: "Loud"))
+    for part in [#"{}"#, #"{"on":"Quiet"}"#, #"{"on":"Quiet","off":" "}"#] {
+        #expect(message(for: Data(#"{"buttons":[],"focusShortcuts":\#(part)}"#.utf8))
+            == #""focusShortcuts" needs the names of two shortcuts, "on" and "off"."#)
+    }
+}

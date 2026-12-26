@@ -7,6 +7,9 @@ public struct FocusTimer: Codable, Equatable, Sendable {
 
     public init() {}
 
+    /// Stays true until `finishIfDue` has noticed the end.
+    public var isRunning: Bool { end != nil }
+
     /// Starts the timer, or clears it if it is running or finished.
     public mutating func tap(now: Date, minutes: Int) {
         if end == nil && !isFinished {

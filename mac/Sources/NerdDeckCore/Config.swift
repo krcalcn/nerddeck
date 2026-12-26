@@ -5,6 +5,7 @@ public let mostButtons = 4
 public struct DeckConfig: Equatable, Sendable {
     public var buttons: [ButtonConfig]
     public var focusMinutes: Int
+    public var focusShortcuts: FocusShortcuts?
     /// Names of the calendars that count. Empty means all of them.
     public var calendars: [String]
     public var layout: Layout
@@ -12,13 +13,23 @@ public struct DeckConfig: Equatable, Sendable {
 
     public init(
         buttons: [ButtonConfig], focusMinutes: Int = 25, calendars: [String] = [],
-        layout: Layout = .today, theme: Theme = .midnight
+        layout: Layout = .today, theme: Theme = .midnight, focusShortcuts: FocusShortcuts? = nil
     ) {
         self.buttons = buttons
         self.focusMinutes = focusMinutes
         self.calendars = calendars
         self.layout = layout
         self.theme = theme
+        self.focusShortcuts = focusShortcuts
+    }
+}
+
+/// Names of the shortcuts that turn macOS Focus on and off with the focus timer.
+public struct FocusShortcuts: Equatable, Sendable {
+    public var on, off: String
+
+    public init(on: String, off: String) {
+        (self.on, self.off) = (on, off)
     }
 }
 
@@ -79,8 +90,19 @@ public func parseConfig(_ data: Data) throws -> DeckConfig {
         focusMinutes: focusMinutes,
         calendars: raw.calendars ?? [],
         layout: try choose(raw.layout, from: Layout.all, named: \.name, kind: "layout"),
-        theme: try choose(raw.theme, from: Theme.all, named: \.name, kind: "theme")
+        theme: try choose(raw.theme, from: Theme.all, named: \.name, kind: "theme"),
+        focusShortcuts: try raw.focusShortcuts.map(readFocusShortcuts)
     )
+}
+
+private func readFocusShortcuts(_ raw: RawFocusShortcuts) throws -> FocusShortcuts {
+    func name(_ raw: String?) throws -> String {
+        guard let raw, !raw.allSatisfy(\.isWhitespace) else {
+            throw ConfigError(message: "\"focusShortcuts\" needs the names of two shortcuts, \"on\" and \"off\".")
+        }
+        return raw
+    }
+    return FocusShortcuts(on: try name(raw.on), off: try name(raw.off))
 }
 
 /// The first choice is the default.
@@ -95,9 +117,14 @@ private func choose<Choice>(_ name: String?, from all: [Choice], named: (Choice)
 private struct RawConfig: Decodable {
     var buttons: [RawButton]?
     var focusMinutes: Int?
+    var focusShortcuts: RawFocusShortcuts?
     var calendars: [String]?
     var layout: String?
     var theme: String?
+}
+
+private struct RawFocusShortcuts: Decodable {
+    var on, off: String?
 }
 
 private struct RawButton: Decodable {

@@ -25,6 +25,7 @@ This is what you start with:
 |---|---|
 | `buttons` | Up to four buttons |
 | `focusMinutes` | Length of the focus timer, from 1 to 180 |
+| `focusShortcuts` | Optional. Turns on [macOS Focus](#silence-notifications-with-the-focus-timer) with the timer |
 | `calendars` | Names of the calendars to use. Empty means all |
 | `layout` | One of the [layouts](#layouts) |
 | `theme` | One of the [themes](#themes) |
@@ -48,6 +49,30 @@ Every button needs a `label` and an `action`. Two more settings are optional:
 
 What a script prints is kept in `~/Library/Logs/NerdDeck`, one file per script, from its
 latest run.
+
+## Silence notifications with the focus timer
+
+The focus timer can turn on Do Not Disturb, or another macOS Focus, and turn it off when the
+timer ends or you stop it. macOS allows this only through the Shortcuts app, so you create
+two shortcuts once:
+
+1. Open **Shortcuts** and create a shortcut named `NerdDeck Focus On`.
+2. Add the **Set Focus** action and set it to turn **Do Not Disturb** **On** until
+   **Turned Off**.
+3. Create a second shortcut named `NerdDeck Focus Off`, with **Set Focus** set to turn
+   **Do Not Disturb** **Off**.
+4. Add this to your settings:
+
+   ```json
+   "focusShortcuts": { "on": "NerdDeck Focus On", "off": "NerdDeck Focus Off" },
+   ```
+
+You can pick another Focus, such as Work, but use the same one in both shortcuts.
+
+- If **Share across devices** is on in your Mac's Focus settings, your iPhone goes quiet too.
+- If the same Focus was already on, it is also turned off when the timer ends.
+- If you quit NerdDeck while the timer runs, Focus stays on until you open NerdDeck again and
+  the timer ends.
 
 ## Layouts
 

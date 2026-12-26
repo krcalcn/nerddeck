@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let spotify = Spotify()
     private let claude = ClaudeSource(folder: .applicationSupportDirectory.appending(path: "NerdDeck/claude"))
     private let focus = FocusStore(ring: { NSSound(named: "Glass")?.play() })
+    private let macFocus: MacFocus
     private let muteLabel = MuteLabel()
     private var statusItem: NSStatusItem?
     private var timer: Timer?
@@ -23,6 +24,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let runner = ActionRunner(logDirectory: home.appending(path: "Library/Logs/NerdDeck"), toggleMic: microphones.toggle)
         let store = ConfigStore(folder: home.appending(path: ".config/nerddeck"))
         self.store = store
+        let macFocus = MacFocus(shortcuts: { store.config.focusShortcuts })
+        self.macFocus = macFocus
+        focus.onChange = macFocus.set
         let dashboard = Dashboard(
             isMuted: { microphones.isMuted },
             calendar: { calendar.access },
@@ -66,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         menu.addItem(note(connectionText))
         if microphones.isMuted { menu.addItem(note("Microphone muted")) }
-        for problem in [runtime.connectionProblem, runtime.configProblem, calendar.problem, runtime.lastFailure, loginProblem] {
+        for problem in [runtime.connectionProblem, runtime.configProblem, calendar.problem, runtime.lastFailure, macFocus.problem, loginProblem] {
             if let problem { menu.addItem(note("⚠︎ \(problem)")) }
         }
         menu.addItem(.separator())

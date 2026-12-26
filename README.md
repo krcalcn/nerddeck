@@ -9,7 +9,8 @@ Turn an unused NerdMiner V2 into a small touch dashboard for your Mac.
   a label appears on your Mac's displays, so you don't forget. It also notices when you
   mute with your keyboard.
 - **Spotify:** shows the current song. Tap to play or pause, and hold to skip.
-- **Focus timer:** 25 minutes, or any length you choose.
+- **Focus timer:** 25 minutes, or any length you choose. It can also silence your Mac's
+  notifications.
 - **Claude Code:** shows when it is working, needs you or is done. Tap to go to it.
 - **Your own buttons:** open links and apps, press keyboard shortcuts, or run scripts.
 - **Six layouts and five themes.**

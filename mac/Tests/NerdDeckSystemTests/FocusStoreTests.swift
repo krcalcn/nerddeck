@@ -29,3 +29,28 @@ import Testing
     defaults.set(Data("{".utf8), forKey: "focusTimer")
     #expect(FocusStore(defaults: defaults, ring: {}).state(now: Date()) == .idle)
 }
+
+@MainActor
+@Test func theFocusTimerTellsWhenItStartsAndEnds() {
+    let defaults = MemoryDefaults()
+    var changes: [Bool] = []
+    func store() -> FocusStore {
+        let store = FocusStore(defaults: defaults, ring: {})
+        store.onChange = { changes.append($0) }
+        return store
+    }
+    let now = Date(), timer = store()
+    timer.tap(now: now, minutes: 1)
+    timer.refresh(now: now + 30)
+    #expect(changes == [true])
+    timer.tap(now: now + 30, minutes: 1)
+    #expect(changes == [true, false], "stopped early")
+
+    timer.tap(now: now + 40, minutes: 1)
+    let restarted = store()
+    #expect(changes == [true, false, true])
+    restarted.refresh(now: now + 200)
+    #expect(changes == [true, false, true, false], "it ended while the app was closed")
+    restarted.tap(now: now + 201, minutes: 1)
+    #expect(changes.count == 4, "clearing Done changes nothing")
+}
